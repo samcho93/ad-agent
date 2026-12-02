@@ -166,7 +166,7 @@ export function SettingsPage() {
             <div className="small card" style={{ background: "var(--bg)" }}>
               <b>브리지 실행 방법</b> (Claude Code가 설치·로그인된 PC에서)
               <ol style={{ margin: "6px 0 0", paddingLeft: 18 }}>
-                <li>브리지 파일을 받아 터미널에서 <code>node bridge.mjs</code> 실행</li>
+                <li>저장소의 <code>bridge</code> 폴더(<code>bridge.mjs</code> · <code>samstudy-claude.mjs</code>)를 받아 터미널에서 <code>node bridge.mjs</code> 실행 — SamStudy 데스크톱 앱의 「에이전트」 메뉴에서는 자동으로 켜짐</li>
                 <li>화면에 나온 <b>연결 코드</b>를 아래에 붙여 넣기</li>
                 <li>"연결 확인"을 누르고, 브라우저가 로컬 네트워크 접근을 물으면 허용</li>
               </ol>

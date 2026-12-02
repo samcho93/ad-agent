@@ -22,7 +22,8 @@
  * (같은 코드로 같은 결과). 그래서 이 파일은 불러오기만 하면 아무것도 실행하지 않고, `node bridge.mjs` 로 실행할 때만 서버를 연다.
  */
 import http from "node:http";
-import { spawn, execFile } from "node:child_process";
+import { execFile } from "node:child_process";
+import { spawnClaude, claudeInfo, claudeInfoSync } from "./samstudy-claude.mjs";
 import crypto from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
@@ -65,6 +66,8 @@ const exists = (f) => {
  */
 export function resolveClaude(configured) {
   if (configured) return configured;
+  // SamStudy 데스크톱 앱에서 켜면 앱의 Claude 게이트웨이를 쓴다 (공통 모듈 samstudy-claude)
+  if (process.env.SAMSTUDY_CLAUDE_URL) { const i = claudeInfoSync(); return i.ok ? i.path || "SamStudy 앱" : null; }
   const home = os.homedir();
   const pathDirs = (process.env.PATH ?? "").split(path.delimiter).filter(Boolean);
   if (process.platform === "win32") {
@@ -88,6 +91,7 @@ export function resolveClaude(configured) {
 
 /** claude --version (못 읽으면 "확인 안 됨") */
 export function claudeVersion(bin) {
+  if (process.env.SAMSTUDY_CLAUDE_URL) return claudeInfo().then((i) => i.version || "확인 안 됨");
   return new Promise((resolve) => {
     execFile(bin, ["--version"], { windowsHide: true, timeout: 20000 }, (err, out) => resolve(err ? "확인 안 됨" : String(out).trim()));
   });
@@ -114,7 +118,8 @@ export function runClaude(bin, { system, user, jsonSchema, model, effort, images
       "--effort", effort,
     ];
     // 프로젝트 CLAUDE.md 등이 섞이지 않게 빈 임시 폴더에서 실행한다
-    const child = spawn(bin, args, { cwd: work, shell: false, windowsHide: true });
+    // Claude CLI 연결: SamStudy 공통 모듈 samstudy-claude — SamStudy 앱에서 켜면 앱의 Claude 게이트웨이, 아니면 이 PC 의 claude(bin) 를 직접
+    const child = spawnClaude(args, { cwd: work, env: process.env.SAMSTUDY_CLAUDE_URL || !bin ? process.env : { ...process.env, CLAUDE_BIN: bin } });
     let stdout = "";
     let stderr = "";
     const cleanup = () => fs.rmSync(work, { recursive: true, force: true });
